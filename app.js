@@ -335,7 +335,12 @@ async function runAssistant() {
     if (e.name !== "AbortError") { failed = true; md.classList.remove("cursor"); md.innerHTML = `<p class="err">⚠️ ${esc(e.message || "Connexion interrompue.")}</p>`; }
   }
   cancelAnimationFrame(raf); controller = null; setStreaming(false);
-  if (failed) { msgs.pop(); el.querySelector(".acts").remove(); return; }
+  if (failed) {
+    msgs.pop(); const acts = el.querySelector(".acts"); acts.style.visibility = "visible";
+    acts.innerHTML = `<button class="btn" data-retry style="min-height:34px;font-size:14px">${ICON.regen} Réessayer</button>`;
+    acts.querySelector("[data-retry]").onclick = (ev) => { ev.stopPropagation(); el.remove(); runAssistant(); };
+    return;
+  }
   if (!ai.content.trim()) ai.content = "_(réponse interrompue)_";
   const { data } = await sb.from("messages").insert({ conversation_id: current, role: "assistant", content: ai.content, model: label }).select("id").single();
   if (data) ai.id = data.id;

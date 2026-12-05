@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
   if (!up.ok || !up.body) {
     const detail = await up.text().catch(() => "");
     console.error("provider error", m.provider, up.status, detail.slice(0, 500));
-    const msg = up.status === 401 ? "Clé API refusée par le fournisseur." : up.status === 429 ? "Le fournisseur est saturé, réessaie dans un instant." : up.status === 404 ? `Le modèle ${m.id} est introuvable chez le fournisseur.` : "Le fournisseur a renvoyé une erreur.";
+    const msg = /credit balance|insufficient_quota|billing/i.test(detail) ? "Le compte du fournisseur n'a plus de crédit. Essaie un autre modèle en attendant." : up.status === 401 ? "Clé API refusée par le fournisseur." : up.status === 429 ? "Le fournisseur est saturé, réessaie dans un instant." : up.status === 404 ? `Le modèle ${m.id} est introuvable chez le fournisseur.` : "Le fournisseur a renvoyé une erreur.";
     return json({ error: msg }, 502);
   }
   return new Response(toText(up.body, m.provider), {
